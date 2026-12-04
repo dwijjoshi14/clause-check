@@ -9,7 +9,7 @@ Paste a contract, and it flags wording that commonly causes problems (payment te
 - Static files only, no build step. Open `index.html`.
 - Test the rules: `node tests/rules.test.js`
 - After editing the inline script in `index.html`, run `node scripts/update-csp-hash.js` (the CSP allows the script by hash).
-- Security contact: see `.well-known/security.txt`.
+- Security contact: see `security.txt`.
 
 ## Licence
 
