@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<title>Privacy — Clause Check</title>
+<style>
+  :root{--ink:#151b23;--ink-soft:#4a5566;--ink-faint:#7c8798;--paper:#fbfaf7;--line:#e5e2da;--accent:#1f4d3d;--accent-bg:#eaf2ee}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6}
+  .wrap{max-width:720px;margin:0 auto;padding:40px 20px 96px}
+  a{color:var(--accent)}
+  .back{font-size:14px;text-decoration:none;color:var(--ink-soft)}
+  .back:hover{color:var(--accent)}
+  h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.02em;margin:22px 0 6px;line-height:1.2}
+  .meta{color:var(--ink-faint);font-size:13.5px;margin:0 0 28px}
+  h2{font-size:18px;margin:32px 0 8px;letter-spacing:-.01em}
+  p,li{color:var(--ink-soft)}
+  p{margin:0 0 12px}
+  ul{margin:0 0 12px;padding-left:22px}
+  li{margin-bottom:6px}
+  .callout{background:var(--accent-bg);border:1px solid #cfe2d8;border-radius:10px;padding:16px 18px;margin:0 0 26px}
+  .callout p{margin:0;color:#1b3b2f;font-size:15px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;background:#f2f4f6;padding:1px 5px;border-radius:4px}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">&larr; Back to Clause Check</a>
+  <h1>Privacy</h1>
+  <p class="meta">Last updated 4 December 2026 &middot; Clause Check is run by Dwij Joshi, Ontario, Canada</p>
+
+  <div class="callout">
+    <p><strong>The short version:</strong> your contract never leaves your browser. There is no account, no upload, no database and no analytics. The page is technically blocked from making network requests, so there is nowhere for your text to go.</p>
+  </div>
+
+  <h2>What we collect</h2>
+  <p>Nothing that you paste or type. Clause Check has:</p>
+  <ul>
+    <li>no accounts or logins</li>
+    <li>no cookies, no local storage and no session storage of your contract or anything else</li>
+    <li>no analytics, tracking pixels or advertising scripts</li>
+    <li>no third-party scripts, fonts, images or embeds</li>
+    <li>no server that receives your text</li>
+  </ul>
+
+  <h2>What happens to the contract you paste</h2>
+  <p>It is read by the page's own code, inside your browser's memory, and compared against a fixed list of clauses. That's it. Nothing is transmitted, stored or logged. When you close or reload the tab, it's gone.</p>
+  <p>You can verify this yourself: the page is served with a strict Content Security Policy (<code>default-src 'none'</code>) that blocks all outgoing network requests. Even if the code tried to send your text somewhere, the browser would refuse. There is also no server-side code that could receive it — the site is only static files.</p>
+
+  <h2>No AI providers and no processors</h2>
+  <p>There is no contract-analysis API behind this page. Nothing you paste is sent to a language model, a cloud service, a contractor or any other third party for processing, and there is no backend that could receive it. That also means there is no retention period to describe: the text exists only in your own browser's memory for as long as the tab is open, and it is gone when you close or reload the page.</p>
+
+  <h2>The acknowledgements notice</h2>
+  <p>The "before you use it" notice appears on every visit. That is deliberate: remembering that you clicked it would mean storing something about you, and this site doesn't. Nothing about the click is recorded anywhere.</p>
+
+  <h2>Hosting</h2>
+  <p>The site is a set of static files on a hosting provider. Like every web server, that provider records standard request data (IP address, time, page requested, browser type) for security and abuse prevention. That data is about your visit to the page, not about anything you paste into it, and we never combine it with anything else or use it to identify you.</p>
+
+  <h2>If you email us</h2>
+  <p>If you write to <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a>, that email and its contents are held in a normal email inbox so we can reply. We don't add you to a mailing list, we don't sell or share it, and we don't use it for marketing. Ask us to delete the correspondence and we will.</p>
+
+  <h2>Canadian law, and yours</h2>
+  <p>Clause Check is operated from Ontario, Canada. The only personal information we ever hold is an email you choose to send us, and that is handled under Canada's <em>Personal Information Protection and Electronic Documents Act</em> (PIPEDA): collected only with your knowledge, used only to reply, kept only as long as needed, and never sold.</p>
+  <p>If you are in the EU or UK, the same facts mean there is essentially no personal data to process — no cookies, no identifiers, no profiling. If you are in California, we do not sell or share personal information as those terms are defined by the CCPA/CPRA.</p>
+
+  <h2>Children</h2>
+  <p>Clause Check is meant for adults reviewing work contracts. It isn't directed at anyone under 16 and we don't knowingly collect anything from them.</p>
+
+  <h2>Your rights</h2>
+  <p>Because the tool doesn't collect personal data, there is nothing on our side to export, correct or erase. If you have emailed us, you can ask to see or delete that correspondence at any time at <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a>, and we'll respond within 30 days. You can also complain to the Office of the Privacy Commissioner of Canada, or to your local data protection authority.</p>
+
+  <h2>Breach</h2>
+  <p>There is no stored user data, so a breach of this site cannot expose anyone's contracts. If the hosting provider itself were ever compromised, the only thing exposed would be ordinary web-server logs of visits.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the date at the top changes with it. This site is free and is not becoming a paid product; if a future version ever added something that sends data somewhere (for example saving your contract history to an account), it would say so plainly here before it happened, and it would be opt-in.</p>
+
+  <footer><a href="terms.html">Terms</a> &middot; <a href="security.html">Security</a></footer>
+</div>
+</body>
+</html>
