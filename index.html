@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <!-- Strict CSP: this page is technically incapable of sending your text anywhere. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-rZT8fKU4+JrP9KlG44DgWOT5svSdCB699OwnhtTJhbY='; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>Clause Check — a freelancer's contract reader</title>
 <meta name="description" content="Paste a client contract and see the clauses that commonly cause trouble for freelancers, in plain English. Free, no account, nothing uploaded." />
@@ -199,6 +199,12 @@
     .gate{padding:18px}
     .sheet{padding:16px}
   }
+  @media print{
+    .gate,.toolbar,.sheet,.hint,.strip,.lede,#tool .sheet{display:none !important}
+    #tool{display:block !important}
+    body{background:#fff}
+    .flag{break-inside:avoid}
+  }
 </style>
 </head>
 <body>
@@ -231,11 +237,12 @@
   <div id="tool">
     <div class="sheet">
       <label class="fieldlabel" for="input">Contract text</label>
-      <textarea id="input" placeholder="Paste the whole thing: scope, payment, IP, termination. The messier the better." spellcheck="false"></textarea>
+      <textarea id="input" placeholder="Paste the whole thing: scope, payment, IP, termination. The messier the better." spellcheck="false" maxlength="200000"></textarea>
       <div class="toolbar">
         <button class="primary" id="go">Check the contract</button>
         <button class="ghost" id="sample">Load a sample</button>
         <button class="ghost" id="clear">Clear</button>
+        <button class="ghost" id="copy" style="display:none">Copy report</button>
         <span class="spacer"></span>
         <span class="kbd">Ctrl / &#8984; + Enter</span>
       </div>
@@ -243,11 +250,11 @@
       <p class="hint">Copy-paste works best. If it's a PDF, open it, select all, then paste.</p>
     </div>
 
-    <div class="results" id="results"></div>
+    <div class="results" id="results" role="region" aria-live="polite" aria-label="Contract check results" tabindex="-1"></div>
   </div>
 
   <footer>
-    <p><strong>Clause Check is not a lawyer and does not give legal advice.</strong> It flags wording that commonly causes trouble for freelancers, explained in plain English. It cannot read context, does not know the law where you live, and cannot tell you whether to sign. Use it to work out what to ask about.</p>
+    <p><strong>Clause Check is not a lawyer and does not give legal advice.</strong> It flags wording that commonly causes trouble for freelancers, explained in plain English. The suggested replies are starting points for a conversation, not legal drafting. It cannot read context, does not know the law where you live, and cannot tell you whether to sign. Use it to work out what to ask about.</p>
     <p>Free, with no paid tier and no payment details ever asked for. Nothing you paste is stored: there is no account, no server-side processing and no tracking.</p>
     <p class="sig">Dwij Joshi &middot; Ontario, Canada &middot; <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a></p>
     <p class="sig"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="security.html">Security</a></p>
@@ -264,10 +271,10 @@
     {
       id:"net60", severity:"high",
       title:"You may not get paid for two months or more",
-      re:/\bnet\s*(45|60|75|90|120)\b/gi,
-      why:"Long payment windows are common with big companies, but they mean your rent is funded by your own savings for two months. Late payment is the single most common complaint freelancers have.",
-      normal:"Net 14 to net 30, with a late fee if it's missed.",
-      ask:"Can we do net 14? If your finance system needs longer, can you add a 2% monthly late fee after day 30?"
+      re:/\bnet\s*(?:45|60|75|90|120)\b|(?:forty[- ]five|sixty|seventy[- ]five|ninety|one hundred (?:and )?twenty|45|60|75|90|120)\s*(?:\((?:45|60|75|90|120)\)\s*)?(?:calendar\s+|business\s+)?days\s+(?:of|after|from|following)\s+(?:the\s+)?(?:client'?s?\s+)?(?:receipt|date|invoice|delivery|completion)/gi,
+      why:"Long payment windows are common with big companies, but they mean your rent is funded by your own savings for two months. Late payment is a very common complaint among freelancers.",
+      normal:"Net 14 to net 30 is common, ideally with a late fee if it's missed.",
+      ask:"Can we do net 14? If your finance system needs longer, can you add a late fee of 2% per month (24% per year) after day 30?"
     },
     {
       id:"oncompletion", severity:"high",
@@ -290,7 +297,7 @@
       title:"They can hold back or offset your money",
       re:/(withhold|withholding|set[- ]?off|deduct)(ing)? (any|all|part of|amounts?|payment|fees)|right to (withhold|offset|deduct)/gi,
       why:"A withholding right with no cap and no process is a way to never pay the last chunk. It's also how 'we'll keep 20% until we're happy' gets written in.",
-      normal:"Retainers of 10-15% are normal on construction; for creative work, nothing, or a capped holdback released on a fixed date.",
+      normal:"Holdbacks of around 10% are often seen in construction. For creative work, usually none, or a capped holdback released on a fixed date.",
       ask:"If there's a holdback, can we cap it at 10% and set a release date, not a condition?"
     },
     {
@@ -394,8 +401,8 @@
       title:"No consequence for them paying late",
       re:/no\s+(?:interest|late fee|penalty)[^.]{0,25}(?:shall|will)\s+(?:accrue|apply)|interest shall not accrue/gi,
       why:"A payment deadline without a consequence is a suggestion.",
-      normal:"1-2% monthly interest on overdue invoices.",
-      ask:"Can we add 2% monthly interest on overdue invoices? It also makes your finance team prioritise it."
+      normal:"Interest on overdue invoices, stated with its yearly equivalent (for example 1% to 2% per month, or 12% to 24% per year).",
+      ask:"Can we add interest on overdue invoices at 2% per month (24% per year)? It also makes your finance team prioritise it."
     },
     {
       id:"autoRenew", severity:"med",
@@ -417,7 +424,7 @@
       id:"personalGuarantee", severity:"high",
       title:"You're personally guaranteeing the company's obligations",
       re:/(personal(ly)? guarant\w*|jointly and severally liable|in (his|her|their) personal capacity)/gi,
-      why:"This puts your personal assets behind a business deal. Rare in freelancing, and almost never appropriate.",
+      why:"This puts your personal assets behind a business deal. Uncommon in freelance work, and worth pushing back on firmly.",
       normal:"The contracting entity is liable, not the individual signing for it.",
       ask:"Can we strike the personal guarantee? I'm signing on behalf of my business, not personally."
     },
@@ -502,6 +509,30 @@
       ask:"Can this read 'to the best of my knowledge the work is original' instead of a guarantee? And defects get fixed, not warrantied forever."
     },
     {
+      id:"changeOrders", severity:"med",
+      title:"Changes to the work come at no extra cost",
+      re:/(?:changes?|modifications?|additions?|additional work)[^.]{0,60}(?:at no (?:additional|extra) (?:cost|charge|fee)|without (?:additional|further|extra) (?:compensation|charge|payment|fee))/gi,
+      why:"If every change is free, the price you agreed covers a project that keeps growing. You end up working more hours for the same money.",
+      normal:"A written change request, with the extra time and cost agreed before the work starts.",
+      ask:"Can we add a change order step, so anything outside the agreed scope is quoted and approved in writing before I start it?"
+    },
+    {
+      id:"killFee", severity:"low",
+      title:"No payment for work done if they cancel",
+      re:/no (?:kill|cancell?ation) fee|(?:kill|cancell?ation) fee[^.]{0,30}(?:shall not|will not|not) (?:apply|be (?:due|payable))/gi,
+      why:"Without a cancellation or kill fee, a client can drop the project after you have turned down other work to fit it in.",
+      normal:"Payment for all work done to date, plus a fee (often a percentage of the remaining balance) if they cancel.",
+      ask:"Can we add a kill fee, so work completed to date is paid for and there is a fee if the project is cancelled?"
+    },
+    {
+      id:"foreignCurrency", severity:"low",
+      title:"Payment currency or exchange risk may fall on you",
+      re:/(?:paid|payable|payment|invoices?)[^.]{0,50}(?:in|denominated in)\s+(?:US|U\.S\.|euros?|EUR|GBP|pounds?|AUD|USD)\b|exchange rate[^.]{0,60}(?:at the time|as of|determined by)/gi,
+      why:"If you are paid in another currency, the exchange rate and transfer fees can quietly cut what you actually receive.",
+      normal:"Payment in the currency you invoice in, with any transfer fees paid by the sender.",
+      ask:"Can we confirm the currency in the contract and agree who covers transfer or exchange fees?"
+    },
+    {
       id:"retroactive", severity:"med",
       title:"The terms reach backwards into earlier conversations",
       re:/retroactiv\w+|effective as of[^.]{0,50}(first contact|prior|earlier)|shall apply to[^.]{0,50}(prior|previous)[^.]{0,25}(discussion|conversation|correspondence)/gi,
@@ -569,7 +600,29 @@
       'No lawyer\u2013client relationship is created. Have a lawyer in your jurisdiction read anything you are about to sign.</div>';
   }
 
+  var lastReport = "";
+  function buildReport(grouped, charCount){
+    var out = ["Clause Check report (automated wording check, not legal advice)",
+               Math.round(charCount/5.5) + " words read", ""];
+    grouped.forEach(function(group){
+      out.push(SEVLBL[group.severity].toUpperCase());
+      group.items.forEach(function(item){
+        var r = item.rule;
+        out.push("- " + r.title);
+        item.quotes.forEach(function(q){ out.push('  Quote: "' + q + '"'); });
+        out.push("  Why it matters: " + r.why);
+        out.push("  What is common: " + r.normal);
+        out.push("  Starting point for your reply: " + r.ask);
+        out.push("");
+      });
+    });
+    out.push("Starting points for a conversation, not legal drafting. Have a lawyer in your jurisdiction read anything you are about to sign.");
+    return out.join("\n");
+  }
+
   function render(grouped, charCount){
+    lastReport = grouped.length ? buildReport(grouped, charCount) : "";
+    document.getElementById("copy").style.display = lastReport ? "" : "none";
     var total = grouped.reduce(function(n,g){ return n + g.items.length; },0);
 
     if(total === 0){
@@ -626,9 +679,9 @@
         });
         html += '<div class="grid2">';
         html +=   '<div><div class="k">Why it matters</div><p class="v">' + esc(r.why) + '</p></div>';
-        html +=   '<div><div class="k">What normal looks like</div><p class="v">' + esc(r.normal) + '</p></div>';
+        html +=   '<div><div class="k">What is common</div><p class="v">' + esc(r.normal) + '</p></div>';
         html += '</div>';
-        html += '<div class="ask"><div class="k">Wording you can send back</div>' +
+        html += '<div class="ask"><div class="k">A starting point for your reply</div>' +
                 '<p class="v"><em>\u201C' + esc(r.ask) + '\u201D</em></p></div>';
         html += '</article>';
       });
@@ -655,7 +708,16 @@
     var grouped = analyse(text);
     render(grouped, text.length);
     elResults.scrollIntoView({ behavior:"smooth", block:"start" });
+    elResults.focus({ preventScroll:true });
   }
+
+  document.getElementById("copy").addEventListener("click", function(){
+    var btn = this;
+    function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = "Copy report"; }, 2000); }
+    try{
+      navigator.clipboard.writeText(lastReport).then(function(){ done("Copied"); }, function(){ done("Copy blocked"); });
+    }catch(e){ done("Copy blocked"); }
+  });
 
   document.getElementById("accept").addEventListener("click", function(){
     elGate.style.display = "none";
@@ -670,6 +732,8 @@
     elResults.innerHTML = "";
     elResults.className = "results";
     elErr.style.display = "none";
+    document.getElementById("copy").style.display = "none";
+    lastReport = "";
     elInput.focus();
   });
 

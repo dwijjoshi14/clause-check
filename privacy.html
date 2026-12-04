@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>Privacy — Clause Check</title>
 <style>
@@ -49,7 +49,7 @@
 
   <h2>What happens to the contract you paste</h2>
   <p>It is read by the page's own code, inside your browser's memory, and compared against a fixed list of clauses. That's it. Nothing is transmitted, stored or logged. When you close or reload the tab, it's gone.</p>
-  <p>You can verify this yourself: the page is served with a strict Content Security Policy (<code>default-src 'none'</code>) that blocks all outgoing network requests. Even if the code tried to send your text somewhere, the browser would refuse. There is also no server-side code that could receive it — the site is only static files.</p>
+  <p>You can verify this yourself: the page carries a strict Content Security Policy (<code>default-src 'none'</code>, set in the page's own code) that tells your browser to block all outgoing network requests. Even if the code tried to send your text somewhere, the browser would refuse. There is also no server-side code that could receive it — the site is only static files.</p>
 
   <h2>No AI providers and no processors</h2>
   <p>There is no contract-analysis API behind this page. Nothing you paste is sent to a language model, a cloud service, a contractor or any other third party for processing, and there is no backend that could receive it. That also means there is no retention period to describe: the text exists only in your own browser's memory for as long as the tab is open, and it is gone when you close or reload the page.</p>

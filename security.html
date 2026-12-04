@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'" />
 <meta name="referrer" content="no-referrer" />
 <title>Security — Clause Check</title>
 <style>
@@ -55,14 +55,14 @@
 
   <h2>How "your text can't leave the browser" is enforced</h2>
   <ul>
-    <li><strong>Content Security Policy.</strong> Every page is served with <code>default-src 'none'</code>. That blocks all network requests from the page: no fetch, no image beacons, no fonts, no framing, no form submissions.</li>
+    <li><strong>Content Security Policy.</strong> Every page carries <code>default-src 'none'</code> in a meta tag, and the tool page only allows its own script by hash, so edited or injected scripts won't run. Your browser then blocks network requests from the page: no fetch, no image beacons, no fonts, no form submissions.</li>
     <li><strong>No network code at all.</strong> The scripts contain no <code>fetch</code>, no <code>XMLHttpRequest</code>, no <code>sendBeacon</code>, no <code>WebSocket</code> and no <code>eval</code>. There is nothing that could send anything even without the policy.</li>
     <li><strong>Output is escaped.</strong> Contract text is HTML-escaped before it is inserted into the page, so a maliciously crafted document can't inject markup or script into your own page.</li>
     <li><strong>No referrer leakage.</strong> Pages send <code>no-referrer</code>, so the address of the page you came from isn't passed on.</li>
   </ul>
   <p>You don't have to take any of that on trust. Open the page source, or look at your browser's network tab while you use the tool: you will see the page load and then no further requests.</p>
 
-  <h2>Where your text could still leak (outside this site's control)</h2>
+  <h2>Limits of this setup</h2>
   <p>Being honest about the edges matters more than a blanket "we're secure":</p>
   <ul>
     <li>Your own browser extensions can read any page you type into. That risk exists on every site and can't be fixed from here.</li>
