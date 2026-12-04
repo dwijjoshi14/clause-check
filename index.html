@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Strict CSP: this page is technically incapable of sending your text anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<title>Clause Check — a freelancer's contract reader</title>
+<meta name="description" content="Paste a client contract and see the clauses that commonly cause trouble for freelancers, in plain English. Free, no account, nothing uploaded." />
+<style>
+  :root{
+    --paper:#f4f1e9;
+    --sheet:#fbf9f3;
+    --ink:#1b1917;
+    --ink-soft:#55504a;
+    --ink-faint:#6f6a61;
+    --rule:#d6cdbb;
+    --rule-soft:#e5ddcd;
+    --accent:#7c2d1f;
+    --accent-wash:#f2e7e1;
+    --high:#a3231a;
+    --high-bg:#f8ece9;
+    --med:#6d4a0d;
+    --med-bg:#f7f0df;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:840px;margin:0 auto;padding:36px 24px 104px}
+
+  /* ---- masthead: set like a periodical, not an app ---- */
+  .masthead{
+    display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+    padding-bottom:10px;border-bottom:1.5px solid var(--ink);
+  }
+  .brandline{display:flex;align-items:baseline;gap:9px;min-width:0}
+  .mark{font-family:var(--serif);font-size:22px;line-height:1;color:var(--accent)}
+  .brand{font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:.005em;white-space:nowrap}
+  .stamp{
+    font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--ink-faint);text-align:right;line-height:1.5;
+  }
+
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(29px,5.4vw,46px);
+    line-height:1.06;
+    letter-spacing:-.018em;
+    font-weight:600;
+    margin:34px 0 0;
+    max-width:22ch;
+  }
+  .lede{
+    margin:16px 0 0;max-width:58ch;
+    color:var(--ink-soft);font-size:17.5px;
+  }
+  .strip{
+    margin:18px 0 30px;padding-top:14px;border-top:1px solid var(--rule-soft);
+    font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  .strip span{color:var(--accent)}
+
+  /* ---- acknowledgement notice ---- */
+  .gate{background:var(--sheet);border:1px solid var(--rule);padding:22px 22px 24px;margin-bottom:8px}
+  .gate ul{margin:8px 0 20px;padding-left:18px;color:var(--ink-soft);font-size:14.5px;line-height:1.55;max-width:66ch}
+  .gate li{margin-bottom:8px}
+  .gate li::marker{color:var(--accent)}
+  .gate a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+  .gate .fine{font-size:12px;color:var(--ink-faint);margin:14px 0 0;max-width:62ch;line-height:1.5}
+
+  /* ---- the writing surface ---- */
+  #tool{display:none}
+  #tool.on{display:block}
+  .sheet{background:var(--sheet);border:1px solid var(--rule);padding:20px}
+  .fieldlabel{
+    display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:10px;
+  }
+  textarea{
+    width:100%;min-height:236px;resize:vertical;
+    border:1px solid var(--rule);padding:14px;
+    background:#fffdf6;color:var(--ink);
+    font-family:var(--mono);font-size:13.5px;line-height:1.7;
+    outline:none;
+  }
+  textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(124,45,31,.14)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:14px}
+  button{
+    font-family:inherit;font-size:14.5px;font-weight:600;letter-spacing:.005em;
+    padding:12px 18px;min-height:44px;cursor:pointer;border-radius:1px;
+    border:1px solid transparent;transition:background .12s,border-color .12s,color .12s;
+  }
+  .primary{background:var(--accent);color:#fdf8f4;border-color:var(--accent)}
+  .primary:hover{background:#5f2217;border-color:#5f2217}
+  .ghost{background:transparent;border-color:var(--rule);color:var(--ink-soft);font-weight:500}
+  .ghost:hover{border-color:var(--ink-faint);color:var(--ink)}
+  .spacer{flex:1}
+  .kbd{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+  .error{
+    margin-top:14px;border-left:2px solid var(--high);background:var(--high-bg);
+    padding:10px 13px;font-size:14px;color:var(--high);
+  }
+  .hint{font-size:12.5px;color:var(--ink-faint);margin:12px 0 0}
+
+  /* ---- results: specimen entries, numbered and ruled ---- */
+  .results{display:none;margin-top:46px}
+  .results.on{display:block}
+
+  .disclaimer{
+    border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);
+    padding:14px 0;font-size:13.5px;line-height:1.55;color:var(--ink-soft);max-width:70ch;
+  }
+  .disclaimer strong{color:var(--ink)}
+
+  .verdict{padding:26px 0 22px;border-bottom:1px solid var(--rule)}
+  .datum{
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);margin:0 0 10px;
+  }
+  .verdict h2{
+    font-family:var(--serif);font-size:clamp(23px,3.6vw,31px);line-height:1.16;
+    letter-spacing:-.015em;font-weight:600;margin:0;max-width:24ch;
+  }
+  .cascade{margin:14px 0 0;font-size:14px;color:var(--ink-soft)}
+  .cascade b{color:var(--ink);font-weight:600}
+  .cascade .sep{color:var(--rule);margin:0 8px}
+
+  .grouphead{
+    display:flex;align-items:center;gap:12px;
+    margin:38px 0 0;padding-bottom:8px;border-bottom:1.5px solid var(--ink);
+    font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);
+  }
+  .grouphead span{
+    font-family:var(--serif);font-size:12px;letter-spacing:0;color:var(--accent);
+  }
+
+  .flag{padding:22px 0 26px;border-bottom:1px solid var(--rule-soft)}
+  .flagtop{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+  .num{font-family:var(--serif);font-size:13px;color:var(--accent);letter-spacing:.04em}
+  .sev{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+  .sev.high{color:var(--high)}
+  .sev.med{color:var(--med)}
+  .flag h3{
+    font-family:var(--serif);font-size:21px;line-height:1.26;font-weight:600;
+    letter-spacing:-.01em;margin:0 0 14px;max-width:34ch;
+  }
+  .quote{
+    font-family:var(--mono);font-size:12.5px;line-height:1.75;color:var(--ink-soft);
+    border-left:2px solid var(--accent);padding:1px 0 1px 14px;
+    margin:0 0 14px;white-space:pre-wrap;word-break:break-word;
+  }
+  .grid2{display:grid;gap:20px}
+  @media(min-width:700px){ .grid2{grid-template-columns:1fr 1fr} }
+  .k{
+    font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:5px;
+  }
+  .v{font-size:15px;line-height:1.6;color:var(--ink-soft);margin:0}
+  .ask{margin-top:18px;padding:14px 16px;background:var(--accent-wash);border:1px solid #e3d0c8}
+  .ask .k{color:#8a5347}
+  .ask .v{color:#3d1a12;font-size:15px}
+  .ask .v em{font-style:normal;font-weight:600}
+  .reportend{
+    margin:26px 0 0;padding-top:14px;border-top:1px solid var(--rule);
+    font-size:12.5px;line-height:1.55;color:var(--ink-faint);max-width:68ch;
+  }
+
+  .allclear{border:1px solid var(--rule);background:var(--sheet);padding:24px;margin-top:22px}
+  .allclear h2{
+    font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 10px;
+  }
+  .allclear p{margin:0;font-size:15px;color:var(--ink-soft);max-width:64ch}
+
+  footer{margin-top:52px;padding-top:20px;border-top:1.5px solid var(--ink)}
+  footer p{font-size:13px;line-height:1.6;color:var(--ink-soft);margin:0 0 10px;max-width:72ch}
+  footer .sig{
+    font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-faint);margin:14px 0 0;
+  }
+  footer a{color:var(--ink-soft);text-decoration:underline;text-underline-offset:2px}
+  footer a:hover{color:var(--accent)}
+  footer .sig a{color:var(--ink-faint)}
+
+  @media(max-width:520px){
+    .wrap{padding:26px 18px 84px}
+    .stamp{display:none}
+    .lede{font-size:16.5px}
+    .gate{padding:18px}
+    .sheet{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="brandline">
+      <span class="mark">&sect;</span>
+      <span class="brand">Clause Check</span>
+    </div>
+    <div class="stamp">Free &middot; no account<br />a reader, not a lawyer</div>
+  </header>
+
+  <h1>Paste the contract. See the parts that usually go wrong.</h1>
+  <p class="lede">Most freelance contracts are fine. A handful of lines decide whether you get paid, how many times you redo the work, and who owns it afterwards. This finds those lines and gives you wording to send back.</p>
+  <p class="strip">Runs in your browser <span>&middot;</span> nothing uploaded <span>&middot;</span> no tracking</p>
+
+  <section class="gate" id="gate">
+    <div class="k">Before you use it</div>
+    <ul>
+      <li><strong>Not legal advice.</strong> This is an automated wording check. No lawyer&ndash;client relationship is created, and no one here is acting for you.</li>
+      <li><strong>It matches patterns, not meaning.</strong> It can miss a bad clause and it can flag wording that is perfectly normal in your situation.</li>
+      <li><strong>Only paste what you are allowed to paste.</strong> Many contracts are confidential or under an NDA. If you are unsure, get permission first or paste just the section you are worried about.</li>
+      <li><strong>Nothing leaves your browser.</strong> No upload, no account, no storage.</li>
+    </ul>
+    <button class="primary" id="accept">I understand and want to continue</button>
+    <p class="fine">Continuing means you accept the <a href="terms.html">terms of use</a>. This notice shows on every visit because the site stores nothing about you, not even a cookie.</p>
+  </section>
+
+  <div id="tool">
+    <div class="sheet">
+      <label class="fieldlabel" for="input">Contract text</label>
+      <textarea id="input" placeholder="Paste the whole thing: scope, payment, IP, termination. The messier the better." spellcheck="false"></textarea>
+      <div class="toolbar">
+        <button class="primary" id="go">Check the contract</button>
+        <button class="ghost" id="sample">Load a sample</button>
+        <button class="ghost" id="clear">Clear</button>
+        <span class="spacer"></span>
+        <span class="kbd">Ctrl / &#8984; + Enter</span>
+      </div>
+      <div class="error" id="err" style="display:none"></div>
+      <p class="hint">Copy-paste works best. If it's a PDF, open it, select all, then paste.</p>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <footer>
+    <p><strong>Clause Check is not a lawyer and does not give legal advice.</strong> It flags wording that commonly causes trouble for freelancers, explained in plain English. It cannot read context, does not know the law where you live, and cannot tell you whether to sign. Use it to work out what to ask about.</p>
+    <p>Free, with no paid tier and no payment details ever asked for. Nothing you paste is stored: there is no account, no server-side processing and no tracking.</p>
+    <p class="sig">Dwij Joshi &middot; Ontario, Canada &middot; <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a></p>
+    <p class="sig"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; <a href="security.html">Security</a></p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- rules ----------
+  // severity: high = money or ownership at real risk, med = push back, low = worth a question
+  var RULES = [
+    {
+      id:"net60", severity:"high",
+      title:"You may not get paid for two months or more",
+      re:/\bnet\s*(45|60|75|90|120)\b/gi,
+      why:"Long payment windows are common with big companies, but they mean your rent is funded by your own savings for two months. Late payment is the single most common complaint freelancers have.",
+      normal:"Net 14 to net 30, with a late fee if it's missed.",
+      ask:"Can we do net 14? If your finance system needs longer, can you add a 2% monthly late fee after day 30?"
+    },
+    {
+      id:"oncompletion", severity:"high",
+      title:"Payment is hooked to their approval, not your delivery",
+      re:/upon\s+(?:the\s+|their\s+)?(?:client'?s?\s+|customer'?s?\s+)?(?:final\s+|written\s+)?(?:acceptance|approval)|(?:until|unless)\s+(?:the\s+)?(?:client|customer)\s+(?:has\s+)?(?:approv|accept)\w*|(?:sole\s+)?(?:discretion|satisfaction)\s+of\s+the\s+(?:client|customer)/gi,
+      why:"If payment unlocks on their approval, they control when you get paid, and 'we don't approve it yet' has no deadline. Approval clauses also quietly turn a delivery into an open-ended obligation.",
+      normal:"Payment on delivery of each milestone, with a defined review window (e.g. 5 business days) and deemed acceptance if they stay silent.",
+      ask:"Can we add: client has 5 business days to give specific written feedback, otherwise the milestone is accepted and invoiced?"
+    },
+    {
+      id:"noPayUntilPaid", severity:"high",
+      title:"Your payment depends on them getting paid",
+      re:/(when|once|after) (we|i|the (client|company)) (get|gets|are|is) paid|subject to (our|client'?s?) (receipt of|being paid)|pay[- ]when[- ]paid/gi,
+      why:"This makes you an unpaid creditor of their client. If their client never pays, you never get paid, even though you did the work.",
+      normal:"You invoice the client you contracted with. Their cash flow is their problem.",
+      ask:"I can't take on their collection risk — can payment stay on my invoice date regardless of your client's timing?"
+    },
+    {
+      id:"withhold", severity:"high",
+      title:"They can hold back or offset your money",
+      re:/(withhold|withholding|set[- ]?off|deduct)(ing)? (any|all|part of|amounts?|payment|fees)|right to (withhold|offset|deduct)/gi,
+      why:"A withholding right with no cap and no process is a way to never pay the last chunk. It's also how 'we'll keep 20% until we're happy' gets written in.",
+      normal:"Retainers of 10-15% are normal on construction; for creative work, nothing, or a capped holdback released on a fixed date.",
+      ask:"If there's a holdback, can we cap it at 10% and set a release date, not a condition?"
+    },
+    {
+      id:"unlimitedRevisions", severity:"high",
+      title:"Revisions with no end",
+      re:/(unlimited|endless|infinite) (rounds? of )?(revisions?|changes|edits)|revise (until|till) (you|the client|they) (are|is) (satisfied|happy)|as many revisions as (needed|required|necessary)/gi,
+      why:"Two rounds of revisions is a normal project. Unlimited revisions means the project ends when the client gets bored, and the effective hourly rate can fall through the floor. This single clause has killed more freelance projects than any other.",
+      normal:"Two rounds of revisions included, then hourly for anything beyond.",
+      ask:"Can we cap it at two rounds of revisions per milestone, and anything after that is billed hourly at my rate?"
+    },
+    {
+      id:"satisfaction", severity:"med",
+      title:"Vague standard: they decide if the work is good",
+      re:/(to the (client'?s?|customer'?s?) satisfaction|reasonably satisfactory|as (the client|customer) (sees|determines) fit)/gi,
+      why:"'Satisfactory' has no definition, so the standard is whatever the client feels that day. It's most dangerous when paired with payment-on-approval.",
+      normal:"The work meets the spec in Schedule A / the brief attached to the contract.",
+      ask:"Can we define done as meeting the attached brief, and anything outside the brief is a change request?"
+    },
+    {
+      id:"scopeCreep", severity:"med",
+      title:"Scope is open-ended",
+      re:/includ\w*\s+but not limited to|and (any )?other (duties|tasks|services|work)[^.]{0,40}(assigned|required|reasonably)|such other (duties|tasks) as/gi,
+      why:"Open-ended scope language is how a website becomes a website plus a logo plus a strategy doc plus 'quick' extra pages, for the same fee.",
+      normal:"A written list of deliverables, plus a change-order process for anything added.",
+      ask:"Can we attach the deliverables list to the contract, and any addition goes through a written change order with its own price?"
+    },
+    {
+      id:"ipAssignment", severity:"high",
+      title:"They own everything, possibly including your own tools",
+      re:/(assign|assignment|transfer)(s|ing)? (all|any|the entire) (right,? title,? and interest|rights?|intellectual property)|work made for hire|all (intellectual property|ip) rights (in|to)/gi,
+      why:"Broad IP assignment is normal for the deliverables. It becomes a problem when it sweeps in pre-existing work: your templates, your libraries, your process. Signing that can mean you can't reuse your own code or system on the next client.",
+      normal:"They own the deliverables on full payment. You keep your pre-existing tools and grant them a licence to use them.",
+      ask:"Can we carve out my pre-existing tools and templates — they get a licence to use them in this project, ownership stays with me?"
+    },
+    {
+      id:"moralRights", severity:"low",
+      title:"You give up the right to be credited",
+      re:/(waive|waives|waiver of)[^.]{0,60}(moral rights|attribution)/gi,
+      why:"Common and usually harmless, but it means they can use your work without naming you, and can alter it in ways you might not like being associated with.",
+      normal:"Often waived in corporate contracts. Fine if the money is right — just know it.",
+      ask:"Happy to waive attribution, but can I keep the right to show the work in my portfolio?"
+    },
+    {
+      id:"portfolioBan", severity:"med",
+      title:"You may not be able to show the work",
+      re:/(shall not|may not|must not|cannot)[^.]{0,80}(portfolio|case stud|showcase|display)[^.]{0,40}|confidentiality[^.]{0,60}(portfolio|showcase)/gi,
+      why:"Portfolio rights are how freelancers get the next client. Losing them for a low-value project costs you twice.",
+      normal:"Case study rights after launch, with sensitive figures removed.",
+      ask:"Can I show the work in my portfolio once it's public, with anything confidential removed?"
+    },
+    {
+      id:"nonCompete", severity:"high",
+      title:"You may be blocked from working in your own industry",
+      re:/non-?compet\w*|not (to )?(directly or indirectly )?compete|shall not\s+(?:directly or indirectly\s+)?(?:work|engage|provide services|accept work|compete)/gi,
+      why:"Non-competes are often copy-pasted in from employment contracts and are inappropriate for freelancers. A 12-month, industry-wide bar can end your ability to earn.",
+      normal:"A ban on poaching their specific clients during the project, not a ban on your whole industry.",
+      ask:"Can we limit this to not directly soliciting the clients I met through you, for 6 months? I need to keep working in my field."
+    },
+    {
+      id:"exclusivity", severity:"med",
+      title:"They want you exclusively",
+      re:/(exclusive|exclusivity)[^.]{0,60}(services|engagement|basis|arrangement)|shall not (provide|offer) (services|work) to (any )?other/gi,
+      why:"Exclusivity costs you the ability to take other work. That has a price, and it isn't free.",
+      normal:"Non-exclusive, or exclusive with a monthly minimum retainer.",
+      ask:"Exclusivity works if there's a monthly minimum. Otherwise can we keep this non-exclusive?"
+    },
+    {
+      id:"indemnityOneWay", severity:"high",
+      title:"You cover their losses, they cover nothing",
+      re:/(contractor|consultant|freelancer|you) (shall|will|agrees? to) (indemnify|defend|hold harmless)/gi,
+      why:"Uncapped indemnity means if their business loses money and someone points at your work, you're on the hook for an amount with no ceiling. It should be mutual and capped at what they paid you.",
+      normal:"Mutual indemnity, capped at the fees paid under the contract, excluding your own gross negligence.",
+      ask:"Can indemnity be mutual and capped at the total fees paid? I can't take uncapped exposure on a project this size."
+    },
+    {
+      id:"liabilityUncapped", severity:"high",
+      title:"No cap on what you can be sued for",
+      re:/no (limitation|cap) of liability|shall not be limited|unlimited liability|no limitation as to\s+(?:amount|liability)|without limitation as to (amount|liability)/gi,
+      why:"If there's no liability cap, one bad outcome can exceed everything the project paid you. Even if you'd win, defending it is ruinous.",
+      normal:"Liability capped at total fees paid, with carve-outs for gross negligence and wilful misconduct.",
+      ask:"Can we add a liability cap at the fees paid? Standard for work at this scale."
+    },
+    {
+      id:"killNoPay", severity:"high",
+      title:"They can cancel and pay you nothing for work done",
+      re:/(terminate|termination|cancel\w*)[^.]{0,80}(without (any )?(further )?(liability|compensation|payment|obligation)|no (compensation|payment) (shall be|is) (due|payable)|forfeit)/gi,
+      why:"Every project should be cancellable, but work already delivered has to be paid for. A no-liability termination clause means they can cancel at 90% and owe you nothing.",
+      normal:"Either side can cancel with 14-30 days' notice, and all work completed to date is invoiced and paid.",
+      ask:"Termination is fine, but can it say work completed to the date of notice is invoiced and payable within 14 days?"
+    },
+    {
+      id:"liquidated", severity:"med",
+      title:"Penalties if you're late, none if they are",
+      re:/(liquidated damages|penalt(y|ies)|late (delivery )?(fee|charge)s? (of|equal))/gi,
+      why:"Delivery penalties with no matching penalty for late payment or late feedback put all the schedule risk on you, including for delays they cause.",
+      normal:"Best-effort schedule with re-baselining when delays are caused by the client.",
+      ask:"Happy to commit to dates, but the schedule shifts if feedback or assets arrive late — can we say that?"
+    },
+    {
+      id:"noLateFee", severity:"low",
+      title:"No consequence for them paying late",
+      re:/no\s+(?:interest|late fee|penalty)[^.]{0,25}(?:shall|will)\s+(?:accrue|apply)|interest shall not accrue/gi,
+      why:"A payment deadline without a consequence is a suggestion.",
+      normal:"1-2% monthly interest on overdue invoices.",
+      ask:"Can we add 2% monthly interest on overdue invoices? It also makes your finance team prioritise it."
+    },
+    {
+      id:"autoRenew", severity:"med",
+      title:"The contract renews itself",
+      re:/(automatically (renew|extend)|auto-?renew\w*|shall (renew|be extended) (automatically|for (a )?(further|additional)))/gi,
+      why:"Auto-renewal locks you into terms you may not want in 12 months, at a rate you agreed to today.",
+      normal:"Fixed term that ends, with renewal by written agreement.",
+      ask:"Can it be a fixed term that ends unless we both sign again?"
+    },
+    {
+      id:"governingLaw", severity:"low",
+      title:"Check the jurisdiction actually matches where you are",
+      re:/(governed by the laws of|exclusive jurisdiction of the courts of|venue (shall|will) (be|lie))/gi,
+      why:"If disputes are settled in a city you've never been to, the cost of ever enforcing the contract exceeds the contract's value, so in practice you have no remedy. If it names your own city, this is a non-issue.",
+      normal:"Your own jurisdiction, or neutral arbitration.",
+      ask:"Is this where you're based? I'd want my own jurisdiction or neutral arbitration, otherwise it's unenforceable in practice."
+    },
+    {
+      id:"personalGuarantee", severity:"high",
+      title:"You're personally guaranteeing the company's obligations",
+      re:/(personal(ly)? guarant\w*|jointly and severally liable|in (his|her|their) personal capacity)/gi,
+      why:"This puts your personal assets behind a business deal. Rare in freelancing, and almost never appropriate.",
+      normal:"The contracting entity is liable, not the individual signing for it.",
+      ask:"Can we strike the personal guarantee? I'm signing on behalf of my business, not personally."
+    },
+    {
+      id:"chargeback", severity:"med",
+      title:"They can reverse payment after the fact",
+      re:/(charge[- ]?back|reverse (the )?payment|claw[- ]?back)/gi,
+      why:"A clawback right with no cap lets them pay you, get the work, then take the money back.",
+      normal:"Refund rights limited to undelivered work, clearly defined.",
+      ask:"Can clawbacks be limited to work not yet delivered?"
+    },
+    {
+      id:"solicit", severity:"low",
+      title:"Rules about hiring you directly later",
+      re:/(non-?solicit\w*|shall not (hire|engage|solicit)[^.]{0,40}(employee|contractor))/gi,
+      why:"Mostly aimed at agencies protecting themselves. Worth knowing it exists if a client offers you a longer direct relationship.",
+      normal:"Fine for agency work. Ask what it means for you specifically.",
+      ask:"Does this prevent the client hiring me directly after this project ends?"
+    },
+    {
+      id:"confidentialBroad", severity:"med",
+      title:"Very broad confidentiality, no end date",
+      re:/(perpetual\w*|indefinite\w*|in perpetuity)[^.]{0,40}confidential|confidential\w*[^.]{0,60}(in perpetuity|indefinitely|perpetually)/gi,
+      why:"Perpetual confidentiality about everything can stop you discussing your own work, and outlasts the relationship by decades.",
+      normal:"2-3 years for commercial info; trade secrets can be indefinite.",
+      ask:"Can confidentiality run 3 years, keeping only actual trade secrets indefinite?"
+    },
+    {
+      id:"rightsTransfer", severity:"high",
+      title:"They can hand your contract to someone else",
+      re:/(assign (this agreement|its rights)|may (assign|transfer) (this|its) (agreement|rights)[^.]{0,30}without (my|your|contractor'?s?) consent)/gi,
+      why:"If the client can assign the contract, the nice person you negotiated with can sell their business and you end up working for a company you never agreed to, on the same terms.",
+      normal:"Neither party assigns without written consent.",
+      ask:"Can assignment need both parties' consent?"
+    },
+    {
+      id:"invoicing", severity:"low",
+      title:"Invoice mechanics worth confirming",
+      re:/invoices?\s+(?:must|shall)\s+(?:be\s+(?:submitted|received|sent)|include|reference)/gi,
+      why:"This isn't a red flag on its own, but invoicing rules that are easy to get wrong are a common reason payments quietly stall.",
+      normal:"A named contact, a PO number if needed, and a stated deadline.",
+      ask:"Who do I send invoices to, and is there a PO number I need on them?"
+    },
+    {
+      id:"substituteServices", severity:"high",
+      title:"Miss a deadline and you pay for your own replacement",
+      re:/time is of the essence|purchase (substitute|replacement) services[^.]{0,90}(reclaim|recover)|reclaim from (the )?(supplier|contractor)[^.]{0,60}costs|refuse to accept any subsequent performance/gi,
+      why:"This turns a late delivery into an open-ended bill: they hire someone else and invoice you for the difference. 'Time is of the essence' is the phrase that makes a date legally absolute, so one slipped date on a project they delayed can cost more than the project paid.",
+      normal:"A deadline with a right to terminate and keep any unpaid balance, not a right to bill you for a replacement.",
+      ask:"I'll commit to dates, but I can't take on the cost of hiring someone else if one slips. Can the remedy be termination plus payment for work done?"
+    },
+    {
+      id:"refundPaid", severity:"high",
+      title:"They can demand money back after the work is delivered",
+      re:/sums? previously paid[^.]{0,90}refunded|refund(ed)? by the (supplier|contractor)|repay (all|any) (sums|amounts|fees)/gi,
+      why:"A refund right on delivered work is a clawback. Paired with a right to reject the work, it means you can do the job, hand it over, and end up owing them money.",
+      normal:"Refunds limited to work not yet delivered, or a defined remedy window with a cap.",
+      ask:"Can refunds be limited to work not yet delivered? Delivered work should be paid for."
+    },
+    {
+      id:"arbitration", severity:"high",
+      title:"You give up your right to sue",
+      re:/binding arbitration|arbitrat\w+[^.]{0,50}(sole|exclusive) (and exclusive )?remedy|waive[sd]?[^.]{0,40}(jury trial|right to (a )?jury)|class action waiver/gi,
+      why:"Arbitration looks neutral and isn't: the arbitrator's fees are paid by the company you'd be suing, and the cost of starting the process usually exceeds what the contract is worth. In practice you have no remedy if they simply don't pay.",
+      normal:"Courts, or arbitration that is optional and where they cover the fees.",
+      ask:"Can we drop the mandatory arbitration clause? If there's a dispute I need a remedy I can actually afford to use."
+    },
+    {
+      id:"rawFiles", severity:"med",
+      title:"You have to hand over your working files",
+      re:/(raw|native|editable|source|working|project) files?[^.]{0,70}(on (request|demand)|deliver|provide|hand over)|delivery of (raw|editable|source) files/gi,
+      why:"Source files are leverage, and often your own reusable system. Handing over the layered originals on request lets the client take the work elsewhere, and it's the classic way to get stiffed: they get the files, then stop answering about the invoice.",
+      normal:"Final deliverables on payment. Source files only if agreed, priced separately, and only after the invoice clears.",
+      ask:"Happy to hand over source files, but as a priced add-on and only once the final invoice is paid."
+    },
+    {
+      id:"blanketWarranty", severity:"med",
+      title:"You're guaranteeing things you can't possibly know",
+      re:/warrants?[^.]{0,90}(does not|doesn'?t|will not) (infringe|violate)|represents? and warrants?|free from (any )?(defect|error|claim)/gi,
+      why:"A blanket warranty makes you promise the work is perfect, original and legally safe everywhere. You can't guarantee a multinational's exposure in countries you've never worked in, and nobody can guarantee software has no bugs.",
+      normal:"'To the best of your knowledge' the work is original, plus an obligation to fix real defects.",
+      ask:"Can this read 'to the best of my knowledge the work is original' instead of a guarantee? And defects get fixed, not warrantied forever."
+    },
+    {
+      id:"retroactive", severity:"med",
+      title:"The terms reach backwards into earlier conversations",
+      re:/retroactiv\w+|effective as of[^.]{0,50}(first contact|prior|earlier)|shall apply to[^.]{0,50}(prior|previous)[^.]{0,25}(discussion|conversation|correspondence)/gi,
+      why:"Retroactive terms try to bind things you already said or shared before any agreement existed. It's how a friendly chat with no contract becomes a legal obligation you never knowingly agreed to.",
+      normal:"Terms start when the contract is signed, not before.",
+      ask:"Can the agreement start on the date we both sign, with nothing applying retroactively?"
+    }
+  ];
+
+  var ORDER = ["high","med","low"];
+  var SEVLBL = { high:"High risk", med:"Worth negotiating", low:"Worth asking" };
+
+  var elInput = document.getElementById("input");
+  var elResults = document.getElementById("results");
+  var elErr = document.getElementById("err");
+  var elGate = document.getElementById("gate");
+  var elTool = document.getElementById("tool");
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function sentenceAround(text, index, len){
+    var start = index, end = index + len;
+    var boundaries = [".", "!", "?", "\n", ";"];
+    for(var i = index - 1; i >= 0 && index - i < 400; i--){
+      if(boundaries.indexOf(text[i]) !== -1){ start = i + 1; break; }
+      start = i;
+    }
+    for(var j = end; j < text.length && j - end < 400; j++){
+      end = j;
+      if(boundaries.indexOf(text[j]) !== -1){ end = j + 1; break; }
+    }
+    var s = text.slice(start, end).replace(/\s+/g," ").trim();
+    if(s.length > 320) s = s.slice(0,317) + "\u2026";
+    return s;
+  }
+
+  function analyse(text){
+    var found = {};
+    RULES.forEach(function(rule){
+      rule.re.lastIndex = 0;
+      var hits = [];
+      var m;
+      var guard = 0;
+      while((m = rule.re.exec(text)) !== null && guard++ < 20){
+        if(m[0].length === 0){ rule.re.lastIndex++; continue; }
+        var quote = sentenceAround(text, m.index, m[0].length);
+        if(quote && hits.indexOf(quote) === -1) hits.push(quote);
+      }
+      if(hits.length){
+        found[rule.id] = { rule: rule, quotes: hits.slice(0,2) };
+      }
+    });
+    return ORDER.map(function(sev){
+      var ids = Object.keys(found).filter(function(id){ return found[id].rule.severity === sev; });
+      return { severity: sev, items: ids.map(function(id){ return found[id]; }) };
+    }).filter(function(g){ return g.items.length; });
+  }
+
+  // repeated at the top of every report and again at the end of it
+  function disclaimer(){
+    return '<div class="disclaimer"><strong>Automated wording check, not legal advice.</strong> ' +
+      'It matches phrases, not meaning, so it can miss things and can flag wording that is fine for you. ' +
+      'No lawyer\u2013client relationship is created. Have a lawyer in your jurisdiction read anything you are about to sign.</div>';
+  }
+
+  function render(grouped, charCount){
+    var total = grouped.reduce(function(n,g){ return n + g.items.length; },0);
+
+    if(total === 0){
+      elResults.innerHTML = disclaimer() +
+        '<div class="allclear">' +
+          '<h2>Nothing on the list turned up</h2>' +
+          '<p>None of the ' + RULES.length + ' patterns this reads for appeared in the text. That is a good sign, not a clean bill of health: it only recognises phrasing it knows. Check the price, the dates and the deliverables by eye, and get a lawyer for anything you are about to sign.</p>' +
+        '</div>';
+      elResults.className = "results on";
+      return;
+    }
+
+    var high = (grouped.filter(function(g){return g.severity==="high";})[0]||{items:[]}).items.length;
+    var med  = (grouped.filter(function(g){return g.severity==="med";})[0]||{items:[]}).items.length;
+    var low  = (grouped.filter(function(g){return g.severity==="low";})[0]||{items:[]}).items.length;
+
+    var headline;
+    if(high >= 3)      headline = "Several clauses here are worth fixing before you sign";
+    else if(high > 0)  headline = "A few clauses here are worth fixing before you sign";
+    else if(med > 0)   headline = "Mostly ordinary, with some edges worth smoothing";
+    else               headline = "Looks reasonable, with a couple of questions";
+
+    var bits = [];
+    if(high) bits.push(high + " high risk");
+    if(med)  bits.push(med + " worth negotiating");
+    if(low)  bits.push(low + " worth asking");
+
+    var html = disclaimer();
+    html += '<div class="verdict">';
+    html += '<p class="datum">' + Math.round(charCount/5.5) + ' words read &middot; ' + total + ' flag' + (total===1?'':'s') + '</p>';
+    html += '<h2>' + esc(headline) + '</h2>';
+    html += '<p class="cascade">';
+    html += bits.map(function(b){
+      var n = b.split(" ")[0];
+      return '<b>' + n + '</b> ' + esc(b.slice(n.length + 1));
+    }).join('<span class="sep">/</span>');
+    html += '</p></div>';
+
+    var n = 0;
+    grouped.forEach(function(group){
+      html += '<div class="grouphead">' + SEVLBL[group.severity] +
+              ' <span>' + group.items.length + '</span></div>';
+      group.items.forEach(function(item){
+        n++;
+        var r = item.rule;
+        html += '<article class="flag">';
+        html += '<div class="flagtop">';
+        html += '<span class="num">' + (n < 10 ? "0" : "") + n + '</span>';
+        html += '<span class="sev ' + r.severity + '">' + SEVLBL[r.severity] + '</span>';
+        html += '</div>';
+        html += '<h3>' + esc(r.title) + '</h3>';
+        item.quotes.forEach(function(q){
+          html += '<p class="quote">' + esc(q) + '</p>';
+        });
+        html += '<div class="grid2">';
+        html +=   '<div><div class="k">Why it matters</div><p class="v">' + esc(r.why) + '</p></div>';
+        html +=   '<div><div class="k">What normal looks like</div><p class="v">' + esc(r.normal) + '</p></div>';
+        html += '</div>';
+        html += '<div class="ask"><div class="k">Wording you can send back</div>' +
+                '<p class="v"><em>\u201C' + esc(r.ask) + '\u201D</em></p></div>';
+        html += '</article>';
+      });
+    });
+
+    html += '<p class="reportend">These are starting points for a conversation with the other side, ' +
+            'not legal drafting and not a verdict on the contract. For anything you are about to sign, ' +
+            'have a lawyer in your jurisdiction look at it.</p>';
+
+    elResults.innerHTML = html;
+    elResults.className = "results on";
+  }
+
+  function run(){
+    var text = elInput.value || "";
+    elErr.style.display = "none";
+    if(text.trim().length < 200){
+      elErr.textContent = "Paste a bit more. Under 200 characters there isn't enough to read. The whole contract is best.";
+      elErr.style.display = "block";
+      elResults.innerHTML = "";
+      elResults.className = "results";
+      return;
+    }
+    var grouped = analyse(text);
+    render(grouped, text.length);
+    elResults.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  document.getElementById("accept").addEventListener("click", function(){
+    elGate.style.display = "none";
+    elTool.className = "on";
+    elInput.focus();
+  });
+
+  document.getElementById("go").addEventListener("click", run);
+
+  document.getElementById("clear").addEventListener("click", function(){
+    elInput.value = "";
+    elResults.innerHTML = "";
+    elResults.className = "results";
+    elErr.style.display = "none";
+    elInput.focus();
+  });
+
+  elInput.addEventListener("keydown", function(e){
+    if((e.metaKey || e.ctrlKey) && e.key === "Enter") run();
+  });
+
+  // sample contract: deliberately full of the usual suspects, clearly labelled
+  var SAMPLE = "SAMPLE CONTRACT \u2014 fake, for trying the tool.\n\n" +
+  "1. SERVICES. The Contractor agrees to provide design and development services for the Website, including but not limited to any other tasks reasonably required by the Client from time to time.\n\n" +
+  "2. PAYMENT. The Client shall pay the Contractor within ninety (90) days of receipt of an invoice. Payment shall be made upon the Client's final acceptance of the completed Work. The Client may withhold payment of any amounts in its sole discretion pending satisfactory performance. Contractor will be paid when the Client is paid by its own customer.\n\n" +
+  "3. REVISIONS. The Contractor shall provide unlimited revisions until the Client is satisfied with the Work.\n\n" +
+  "4. INTELLECTUAL PROPERTY. All work product, including but not limited to all intellectual property rights in the Work and any pre-existing materials used in connection therewith, shall be work made for hire and the Contractor hereby assigns all right, title, and interest therein to the Client. The Contractor waives all moral rights.\n\n" +
+  "5. CONFIDENTIALITY. The Contractor shall not display the Work in any portfolio or case study. The obligations of confidentiality shall survive in perpetuity.\n\n" +
+  "6. NON-COMPETE. For a period of twenty-four (24) months following termination, the Contractor shall not directly or indirectly provide services to any competitor or similar business.\n\n" +
+  "7. INDEMNITY. The Contractor shall indemnify, defend and hold harmless the Client from any and all claims, with no limitation as to amount.\n\n" +
+  "8. TERMINATION. The Client may terminate this Agreement at any time without further liability or compensation of any kind. No payment shall be due for work in progress.\n\n" +
+  "9. GENERAL. This Agreement is governed by the laws of the Cayman Islands, and the parties submit to the exclusive jurisdiction of the courts of that territory. The Client may assign this Agreement without the Contractor's consent. This Agreement shall automatically renew for successive twelve (12) month terms.";
+
+  document.getElementById("sample").addEventListener("click", function(){
+    elInput.value = SAMPLE;
+    run();
+  });
+})();
+</script>
+</body>
+</html>
