@@ -2,7 +2,7 @@
 
 A free, browser-only contract clause reader for freelancers. Not legal advice.
 
-Paste a contract and it flags wording that commonly causes trouble (payment terms, IP, termination, liability and more) and suggests starting points for a reply. One static page, 31 patterns across three severities, no backend, no accounts, no tracking, and a Content Security Policy that blocks network requests.
+Paste a contract and it flags wording that commonly causes trouble (payment terms, IP, termination, liability and more) and suggests starting points for a reply. One static page, 34 patterns across three severities, no backend, no accounts, no tracking, and a Content Security Policy that blocks network requests.
 
 ## Live demo
 
@@ -17,6 +17,10 @@ Press **I understand and want to continue**, then **Load a sample** and **Check 
 - **How to run:** open the live link, or open `index.html` locally. The rule tests run with `node tests/rules.test.js`.
 
 Story page: https://dwijjoshi14.github.io/#/work/clause-check · Portfolio: https://dwijjoshi14.github.io/
+
+## How it works, and where it stops
+
+Each pattern is a regular expression with a severity, a plain explanation of what is normal, and a starting point for a reply. The tests check that every rule matches the wording it should and stays quiet on the wording it should not, and that 3 MB of hostile text still finishes quickly. It matches patterns, not meaning: it can miss a bad clause and flag a normal one, so it is a first read, not legal advice.
 
 ## Develop
 
