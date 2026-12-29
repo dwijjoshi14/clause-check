@@ -12,8 +12,8 @@ Paste a contract and it flags wording that commonly causes trouble (payment term
 
 Press **I understand and want to continue**, then **Load a sample** and **Check the contract**. The report quotes each clause, says why it matters and offers wording to send back.
 
-- **What is real:** everything. The live page is the product; all matching runs in your browser.
-- **What is simulated:** nothing. There is no server and no model service. The page makes zero network calls, which you can watch in dev tools.
+- **How it runs:** the live page is the product; all 34 patterns match in your browser.
+- **Privacy:** there is no server and no model service. The page makes zero network calls, which you can watch in dev tools.
 - **How to run:** open the live link, or open `index.html` locally. The rule tests run with `node tests/rules.test.js`.
 
 Story page: https://dwijjoshi14.github.io/#/work/clause-check · Portfolio: https://dwijjoshi14.github.io/
