@@ -29,6 +29,10 @@ Each pattern is a regular expression with a severity, a plain explanation of wha
 - After editing the inline script in `index.html`, run `node scripts/update-csp-hash.js` (the CSP allows the script by hash).
 - Security contact: see `security.txt`.
 
+## CAD model and simulation
+
+Designed contract reader with 34 clause patterns, modelled as a desk scanner station. The portfolio CAD model is in [`cad/`](cad/): a parametric CadQuery assembly with 47 named parts and 32,398 triangles ([`clause-check.glb`](cad/clause-check.glb), [`clause-check.step.gz`](cad/clause-check.step.gz)), designed, modelled and validated against its intended extents of 300 x 253.48 x 155.02 mm.
+
 ## Licence
 
 All rights reserved. See `LICENSE`.
